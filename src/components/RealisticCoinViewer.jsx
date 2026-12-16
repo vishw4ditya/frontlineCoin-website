@@ -186,20 +186,26 @@ export default function RealisticCoinViewer({
     keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight('#D4E3FA', 1.15);
+    const rimColor =
+      activePreset === 'silver' || activePreset === 'antique-silver' ? '#DCE8FA' : '#F4DFB6';
+    const rimLight = new THREE.DirectionalLight(
+      rimColor,
+      variant === 'cinematic' ? 1.45 : 1.15
+    );
     rimLight.position.set(-4.2, 2.4, -4.4);
     scene.add(rimLight);
 
-    const fillLight = new THREE.DirectionalLight('#FFEBD2', 0.65);
+    const fillLight = new THREE.DirectionalLight('#FFEBD2', variant === 'cinematic' ? 0.78 : 0.65);
     fillLight.position.set(1.6, -3.4, 3.2);
     scene.add(fillLight);
 
+    const isTransparentStage = variant === 'hero' || variant === 'cinematic';
     const shadowGeo = new THREE.CircleGeometry(3.2, 48);
-    const shadowMat = new THREE.ShadowMaterial({ opacity: variant === 'hero' ? 0 : 0.14 });
+    const shadowMat = new THREE.ShadowMaterial({ opacity: isTransparentStage ? 0 : 0.14 });
     const shadowPlane = new THREE.Mesh(shadowGeo, shadowMat);
     shadowPlane.rotation.x = -Math.PI / 2;
     shadowPlane.position.y = -1.92;
-    shadowPlane.receiveShadow = variant !== 'hero';
+    shadowPlane.receiveShadow = !isTransparentStage;
     scene.add(shadowPlane);
 
     let assembly = null;
@@ -311,6 +317,7 @@ export default function RealisticCoinViewer({
     thickness,
     scale,
     activeMaterial,
+    activePreset,
     activeKey,
     variant,
     camCfg,
@@ -360,26 +367,36 @@ export default function RealisticCoinViewer({
 
   const presetList = useMemo(() => Object.values(COIN_MATERIAL_PRESETS), []);
   const allowSwitch = material.allowFinishSwitch !== false;
-  const showFallback = !webglSupported || loadFailed || !modelReady;
   const isHero = variant === 'hero';
-  const showControls = !isHero;
+  const isCinematic = variant === 'cinematic';
+  const isTransparentStage = isHero || isCinematic;
+  const showControls = variant === 'studio';
+  const showFallback = isCinematic
+    ? !webglSupported || loadFailed
+    : !webglSupported || loadFailed || !modelReady;
 
   return (
     <div
       className={`relative w-full aspect-square ${
-        isHero
+        isTransparentStage
           ? 'z-20 overflow-visible bg-transparent'
           : 'overflow-hidden bg-[radial-gradient(circle_at_50%_38%,#FFFFFF_0%,#F4F3EF_64%,#E6E2D8_100%)] border border-[#252A31]/10'
       } ${className}`}
     >
       {showFallback && fallbackImage && (
-        <div className={isHero ? 'absolute inset-0 flex items-center justify-center p-5' : 'absolute inset-0'}>
+        <div
+          className={
+            isTransparentStage
+              ? 'absolute inset-0 flex items-center justify-center p-5'
+              : 'absolute inset-0'
+          }
+        >
           <img
             src={fallbackImage}
             alt={alt}
             className={
-              isHero
-                ? 'w-full h-full rounded-full object-cover scale-[1.09] shadow-[0_30px_70px_rgba(0,0,0,0.85)] ring-2 ring-[#D0AC69]/40'
+              isTransparentStage
+                ? 'w-full h-full rounded-full object-cover scale-[1.05] shadow-[0_30px_70px_rgba(0,0,0,0.75)]'
                 : 'w-full h-full object-cover object-center'
             }
           />
@@ -390,18 +407,11 @@ export default function RealisticCoinViewer({
         <div
           ref={mountRef}
           role="img"
-          aria-label={`${alt} interactive 3D prototype`}
-          className={`w-full h-full touch-none select-none cursor-grab active:cursor-grabbing transition-opacity duration-300 ${
-            modelReady ? 'opacity-100' : 'opacity-0'
+          aria-label={`${alt} interactive 3D view`}
+          className={`w-full h-full touch-none select-none cursor-grab active:cursor-grabbing transition-all duration-300 ease-out ${
+            modelReady ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
           }`}
         />
-      )}
-
-      {webglSupported && !loadFailed && !isHero && (
-        <div className="pointer-events-none absolute top-3.5 left-3.5 z-10 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[#101C2B]/85 backdrop-blur-sm text-white text-[10px] font-semibold uppercase tracking-[0.14em]">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#D0AC69]" />
-          <span>{modelReady ? '3D Prototype' : 'Building 3D...'}</span>
-        </div>
       )}
 
       {webglSupported && !loadFailed && modelReady && showControls && allowSwitch && (

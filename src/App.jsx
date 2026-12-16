@@ -1,7 +1,9 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { useCart } from './context/useCart';
+import { ProductViewerController } from './components/ProductViewerController';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
@@ -23,6 +25,7 @@ import Checkout from './pages/Checkout';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import TermsConditions from './pages/TermsConditions';
 import Account from './pages/Account';
+import Register from './pages/Register';
 
 const DesignYourCoin = lazy(() => import('./pages/DesignYourCoin'));
 
@@ -62,42 +65,47 @@ function StudioLoader() {
 
 export default function App() {
   return (
-    <CartProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <div className="min-h-screen flex flex-col bg-white">
-          <Navbar />
-          <div className="flex-1">
-            <Suspense fallback={<StudioLoader />}>
-              <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/design-your-coin" element={<DesignYourCoin />} />
-                <Route path="/shop" element={<Shop />} />
-                <Route path="/product/:slug" element={<ProductDetails />} />
-                <Route path="/collections" element={<Collections />} />
-                <Route path="/collections/:slug" element={<Collections />} />
-                <Route path="/custom-coins" element={<CustomCoins />} />
-                <Route path="/services" element={<Services />} />
-                <Route path="/portfolio" element={<Portfolio />} />
-                <Route path="/get-a-quote" element={<GetAQuote />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/contact" element={<Contact />} />
-                <Route path="/swag" element={<Swag />} />
-                <Route path="/testimonials" element={<Testimonials />} />
-                <Route path="/faq" element={<FAQ />} />
-                <Route path="/blog" element={<Blog />} />
-                <Route path="/cart" element={<Cart />} />
-                <Route path="/checkout" element={<Checkout />} />
-                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-                <Route path="/terms-conditions" element={<TermsConditions />} />
-                <Route path="/account" element={<Account />} />
-              </Routes>
-            </Suspense>
-          </div>
-          <Footer />
-          <ToastBanner />
-        </div>
-      </BrowserRouter>
-    </CartProvider>
+    <AuthProvider>
+      <CartProvider>
+        <BrowserRouter>
+          <ProductViewerController>
+            <ScrollToTop />
+            <div className="min-h-screen flex flex-col bg-white">
+              <Navbar />
+              <div className="flex-1">
+                <Suspense fallback={<StudioLoader />}>
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/design-your-coin" element={<DesignYourCoin />} />
+                    <Route path="/shop" element={<Shop />} />
+                    <Route path="/product/:slug" element={<ProductDetails />} />
+                    <Route path="/collections" element={<Collections />} />
+                    <Route path="/collections/:slug" element={<Collections />} />
+                    <Route path="/custom-coins" element={<CustomCoins />} />
+                    <Route path="/services" element={<Services />} />
+                    <Route path="/portfolio" element={<Portfolio />} />
+                    <Route path="/get-a-quote" element={<GetAQuote />} />
+                    <Route path="/about" element={<About />} />
+                    <Route path="/contact" element={<Contact />} />
+                    <Route path="/swag" element={<Swag />} />
+                    <Route path="/testimonials" element={<Testimonials />} />
+                    <Route path="/faq" element={<FAQ />} />
+                    <Route path="/blog" element={<Blog />} />
+                    <Route path="/cart" element={<Cart />} />
+                    <Route path="/checkout" element={<Checkout />} />
+                    <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                    <Route path="/terms-conditions" element={<TermsConditions />} />
+                    <Route path="/account" element={<Account />} />
+                    <Route path="/register" element={<Register />} />
+                  </Routes>
+                </Suspense>
+              </div>
+              <Footer />
+              <ToastBanner />
+            </div>
+          </ProductViewerController>
+        </BrowserRouter>
+      </CartProvider>
+    </AuthProvider>
   );
 }

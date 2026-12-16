@@ -160,6 +160,9 @@ export default function Footer() {
         <div className="site-container py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60">
           <p>&copy; {CURRENT_YEAR} Frontline Coins USA. All rights reserved.</p>
           <div className="flex items-center gap-5">
+            <Link to="/register" className="hover:text-white transition-colors">
+              Register
+            </Link>
             <Link to="/privacy-policy" className="hover:text-white transition-colors">
               Privacy Policy
             </Link>

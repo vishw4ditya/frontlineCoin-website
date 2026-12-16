@@ -5,9 +5,11 @@ import BrandLogo from './BrandLogo';
 import SearchBar from './SearchBar';
 import { ALL_COLLECTION_CATEGORIES, FEATURED_COLLECTIONS } from '../data/collections';
 import { useCart } from '../context/useCart';
+import { useAuth } from '../context/useAuth';
 
 export default function Navbar() {
   const { totalCount } = useCart();
+  const { user, isAuthenticated } = useAuth();
   const [openMenu, setOpenMenu] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -254,10 +256,14 @@ export default function Navbar() {
 
           <Link
             to="/account"
-            aria-label="Account"
-            className="hidden sm:inline-flex p-2 text-white/85 hover:text-[#D0AC69] transition-colors"
+            aria-label={isAuthenticated ? `Account (${user?.email || 'Signed in'})` : 'Account'}
+            title={isAuthenticated ? `Signed in as ${user?.email}` : 'Sign in or Register'}
+            className="relative hidden sm:inline-flex p-2 text-white/85 hover:text-[#D0AC69] transition-colors"
           >
             <User className="w-[18px] h-[18px]" />
+            {isAuthenticated && (
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#C49A4A]" />
+            )}
           </Link>
 
           <Link
@@ -315,7 +321,8 @@ export default function Navbar() {
               { label: 'Blog & Guides', to: '/blog' },
               { label: 'FAQs', to: '/faq' },
               { label: 'Contact', to: '/contact' },
-              { label: 'Account', to: '/account' },
+              { label: isAuthenticated ? 'Account (Signed In)' : 'Account', to: '/account' },
+              ...(!isAuthenticated ? [{ label: 'Register', to: '/register' }] : []),
             ].map((item) => (
               <Link
                 key={item.to}

@@ -179,7 +179,7 @@ const CoinInspector2D = forwardRef(function CoinInspector2D(
       }
     } else {
       ctx.fillStyle = finish.patinaHex;
-      ctx.font = '800 18px monospace';
+      ctx.font = '800 18px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(spec.edgeText, 275, 602);

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { CartContext } from './useCart';
+import { useAuth } from './useAuth';
 
 const STORAGE_KEY = 'frontline_coins_cart_v1';
 
 export function CartProvider({ children }) {
+  const { isAuthenticated } = useAuth();
   const [items, setItems] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -30,7 +32,11 @@ export function CartProvider({ children }) {
   };
 
   const addItem = (product, quantity = 1) => {
-    if (!product.inStock) return;
+    if (!product.inStock) return false;
+    if (!isAuthenticated) {
+      showToast('Please sign in or register to add coins to your cart');
+      return false;
+    }
     setItems((prev) => {
       const existing = prev.find((item) => item.id === product.id);
       if (existing) {
@@ -54,6 +60,7 @@ export function CartProvider({ children }) {
       ];
     });
     showToast(`Added "${product.name}" to cart`);
+    return true;
   };
 
   const updateQuantity = (id, delta) => {

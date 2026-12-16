@@ -171,8 +171,8 @@ export function buildCustomCoinShape(outline, scale = 1.55) {
  * Bakes exact-artwork albedo + physically based normal/roughness/metalness maps
  * directly from the original front or back image without altering original colors or text.
  */
-function bakeOriginalArtworkPbrMaps(img, crop, materialPreset) {
-  const texSize = getFaceTexSize();
+function bakeOriginalArtworkPbrMaps(img, crop, materialPreset, forcedTexSize = null) {
+  const texSize = forcedTexSize || getFaceTexSize();
   const albedoCanvas = document.createElement('canvas');
   albedoCanvas.width = texSize;
   albedoCanvas.height = texSize;
@@ -413,6 +413,8 @@ export async function buildExtrudedCoinAssembly({
   thickness = 0.19,
   material = {},
   scale = 1.55,
+  faceTexSize = null,
+  skipBack = false,
 }) {
   const presetKey = material.preset || 'antique-gold';
   const basePreset = COIN_MATERIAL_PRESETS[presetKey] || COIN_MATERIAL_PRESETS['antique-gold'];
@@ -433,7 +435,7 @@ export async function buildExtrudedCoinAssembly({
 
   const [frontImg, backImg] = await Promise.all([
     loadImage(frontImage),
-    backImage ? loadImage(backImage) : Promise.resolve(null),
+    !skipBack && backImage ? loadImage(backImage) : Promise.resolve(null),
   ]);
 
   const shape = buildCustomCoinShape(outline, scale);
@@ -469,7 +471,7 @@ export async function buildExtrudedCoinAssembly({
   disposables.push(bodyGeo, bodyMat);
 
   // 2. Exact Front Artwork Face aligned to custom outline
-  const frontMaps = bakeOriginalArtworkPbrMaps(frontImg, frontCrop, effectivePreset);
+  const frontMaps = bakeOriginalArtworkPbrMaps(frontImg, frontCrop, effectivePreset, faceTexSize);
   disposables.push(
     frontMaps.albedoMap,
     frontMaps.normalMap,
@@ -497,7 +499,7 @@ export async function buildExtrudedCoinAssembly({
 
   // 3. Exact Back Artwork Face aligned 1:1 to custom outline
   if (backImg) {
-    const backMaps = bakeOriginalArtworkPbrMaps(backImg, backCrop, effectivePreset);
+    const backMaps = bakeOriginalArtworkPbrMaps(backImg, backCrop, effectivePreset, faceTexSize);
     disposables.push(
       backMaps.albedoMap,
       backMaps.normalMap,

@@ -2,18 +2,22 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Lock } from 'lucide-react';
 import { useCart } from '../context/useCart';
+import { useAuth } from '../context/useAuth';
 
 export default function Checkout() {
   const { items, subtotal, amountToFreeShipping, clearCart } = useCart();
+  const { user, isAuthenticated } = useAuth();
   const [placed, setPlaced] = useState(false);
-  const [form, setForm] = useState({
-    fullName: '',
-    email: '',
+  const [form, setForm] = useState(() => ({
+    fullName: user?.firstName
+      ? `${user.firstName} ${user.lastName || ''}`.trim()
+      : '',
+    email: user?.email || '',
     address: '',
     city: '',
     state: '',
     zip: '',
-  });
+  }));
 
   const shippingCost = subtotal === 0 || amountToFreeShipping === 0 ? 0 : 6.95;
   const total = subtotal + shippingCost;
@@ -36,7 +40,33 @@ export default function Checkout() {
           </h1>
         </div>
 
-        {placed ? (
+        {!isAuthenticated ? (
+          <div className="bg-[#F8F8F7] p-12 text-center space-y-5 border border-[#252A31]/10">
+            <Lock className="w-10 h-10 text-[#C49A4A] mx-auto" />
+            <h2 className="font-serif-display text-2xl sm:text-3xl font-bold text-[#101C2B]">
+              Sign In Required to Proceed
+            </h2>
+            <p className="text-sm text-[#5A626E] max-w-md mx-auto">
+              Please sign in or create an account before completing your challenge coin checkout.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3 pt-1">
+              <Link
+                to="/account"
+                state={{ from: '/checkout', reason: 'checkout' }}
+                className="px-7 py-3.5 bg-[#101C2B] hover:bg-[#19283A] text-white text-xs font-bold uppercase tracking-wider rounded-[4px]"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/register"
+                state={{ from: '/checkout', reason: 'checkout' }}
+                className="px-7 py-3.5 bg-[#C49A4A] hover:bg-[#D0AC69] text-[#101C2B] text-xs font-bold uppercase tracking-wider rounded-[4px]"
+              >
+                Create Account
+              </Link>
+            </div>
+          </div>
+        ) : placed ? (
           <div className="bg-[#F8F8F7] p-12 text-center space-y-4">
             <CheckCircle2 className="w-12 h-12 text-emerald-700 mx-auto" />
             <h2 className="font-serif-display text-3xl font-bold text-[#101C2B]">

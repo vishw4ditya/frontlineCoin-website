@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ShoppingBag, Trash2, Truck } from 'lucide-react';
+import { ArrowRight, Lock, ShoppingBag, Trash2, Truck } from 'lucide-react';
 import { useCart } from '../context/useCart';
+import { useAuth } from '../context/useAuth';
 
 export default function Cart() {
+  const { isAuthenticated } = useAuth();
   const {
     items,
     subtotal,
@@ -157,13 +159,37 @@ export default function Cart() {
                   <span>Total</span>
                   <span>${total.toFixed(2)}</span>
                 </div>
-                <Link
-                  to="/checkout"
-                  className="w-full py-4 bg-[#C49A4A] hover:bg-[#D0AC69] text-[#101C2B] text-xs font-bold uppercase tracking-wider rounded-[4px] flex items-center justify-center gap-2 transition-colors"
-                >
-                  <span>Proceed to Checkout</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
+                {isAuthenticated ? (
+                  <Link
+                    to="/checkout"
+                    className="w-full py-4 bg-[#C49A4A] hover:bg-[#D0AC69] text-[#101C2B] text-xs font-bold uppercase tracking-wider rounded-[4px] flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <span>Proceed to Checkout</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                ) : (
+                  <div className="space-y-3 pt-1">
+                    <div className="p-3 bg-white border border-[#C49A4A]/40 text-xs text-[#101C2B] flex items-start gap-2">
+                      <Lock className="w-4 h-4 text-[#C49A4A] shrink-0 mt-0.5" />
+                      <span>Sign in or register to proceed with your order.</span>
+                    </div>
+                    <Link
+                      to="/account"
+                      state={{ from: '/checkout', reason: 'checkout' }}
+                      className="w-full py-4 bg-[#101C2B] hover:bg-[#19283A] text-white text-xs font-bold uppercase tracking-wider rounded-[4px] flex items-center justify-center gap-2 transition-colors"
+                    >
+                      <span>Sign In to Proceed</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <Link
+                      to="/register"
+                      state={{ from: '/checkout', reason: 'checkout' }}
+                      className="w-full py-3 border border-[#252A31]/20 hover:border-[#C49A4A] text-[#101C2B] text-xs font-bold uppercase tracking-wider rounded-[4px] flex items-center justify-center transition-colors"
+                    >
+                      Create Account
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
           </div>

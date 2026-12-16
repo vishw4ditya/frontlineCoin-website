@@ -596,7 +596,7 @@ function drawEmblemHeightmap(ctx, motif, cx, cy, radius, centerTag, customPaths,
       ctx.arc(0, 0, r * 0.68, 0, Math.PI * 2);
       fillReliefGradient(ctx, 0, 0, r * 0.68, 140, 110, 80);
       const fs = tag.length === 1 ? r * 1.12 : tag.length === 2 ? r * 0.78 : r * 0.56;
-      ctx.font = `900 ${Math.round(fs)}px Georgia, serif`;
+      ctx.font = `900 ${Math.round(fs)}px "Playfair Display", Georgia, serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineWidth = r * 0.07;
@@ -624,7 +624,7 @@ function drawEmblemHeightmap(ctx, motif, cx, cy, radius, centerTag, customPaths,
       ctx.stroke();
       const fs = centerTag.length === 1 ? r * 0.46 : r * 0.28;
       ctx.fillStyle = 'rgb(255,255,255)';
-      ctx.font = `900 ${Math.round(fs)}px Georgia, serif`;
+      ctx.font = `900 ${Math.round(fs)}px "Playfair Display", Georgia, serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(centerTag, 0, r * 0.02);
@@ -1044,7 +1044,7 @@ export function bakeCoinFaceTextures(spec, isFront) {
 
   if (!isFront && spec.serialNumber) {
     aCtx.fillStyle = '#141414';
-    aCtx.font = '800 32px monospace';
+    aCtx.font = '800 32px "Inter", sans-serif';
     aCtx.textAlign = 'center';
     aCtx.textBaseline = 'middle';
     aCtx.fillText(spec.serialNumber, 512, 752.64);
@@ -1083,7 +1083,7 @@ export function bakeEdgeTextTexture(spec) {
   ctx.fillStyle = finish.baseHex;
   ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = finish.patinaHex;
-  ctx.font = '800 38px "Inter", monospace';
+  ctx.font = '800 38px "Inter", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(`${spec.edgeText}   •   ${spec.edgeText}`, w / 2, 64);

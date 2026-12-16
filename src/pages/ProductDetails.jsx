@@ -1,5 +1,5 @@
 import { Suspense, lazy, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Box,
   Check,
@@ -11,13 +11,11 @@ import {
   Truck,
 } from 'lucide-react';
 import { PRODUCTS } from '../data/products';
-import { COIN_3D_CATALOG } from '../data/coin3dCatalog';
-import { PROTOTYPE_COIN_550 } from '../data/prototypeCoin550';
+import { COIN_3D_MODELS } from '../data/coinModels';
 import { useCart } from '../context/useCart';
 import ProductCard from '../components/ProductCard';
 import Reveal from '../components/Reveal';
 
-const CoinViewer3D = lazy(() => import('../components/CoinViewer3D'));
 const RealisticCoinViewer = lazy(() => import('../components/RealisticCoinViewer'));
 
 export default function ProductDetails() {
@@ -28,12 +26,13 @@ export default function ProductDetails() {
 
 function ProductDetailsContent({ product }) {
   const { addItem } = useCart();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const gallery = product.gallery?.length ? product.gallery : [product.image];
   const variants = product.variants?.length ? product.variants : [product.finish];
-  const isCustomExtrudedPrototype = product.id === PROTOTYPE_COIN_550.productId;
-  const coin3dConfig = COIN_3D_CATALOG[product.id] || null;
-  const has3DView = isCustomExtrudedPrototype || Boolean(coin3dConfig);
+  const modelConfig = COIN_3D_MODELS[product.id] || null;
+  const has3DView = Boolean(modelConfig);
 
   const [selectedImage, setSelectedImage] = useState(gallery[0]);
   const [viewMode, setViewMode] = useState(has3DView ? '3d' : 'photo');
@@ -46,13 +45,22 @@ function ProductDetailsContent({ product }) {
 
   const handleAdd = () => {
     if (!product.inStock) return;
-    addItem(
+    const ok = addItem(
       {
         ...product,
         size: `${product.size} • ${selectedVariant}${customNote ? ` (${customNote})` : ''}`,
       },
       quantity
     );
+    if (!ok) {
+      navigate('/account', {
+        state: {
+          from: `${location.pathname}${location.search}`,
+          reason: 'cart',
+        },
+      });
+      return;
+    }
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
   };
@@ -122,32 +130,18 @@ function ProductDetailsContent({ product }) {
                   </div>
                 }
               >
-                {isCustomExtrudedPrototype ? (
-                  <RealisticCoinViewer
-                    key={product.id}
-                    frontImage={PROTOTYPE_COIN_550.frontImage}
-                    backImage={PROTOTYPE_COIN_550.backImage}
-                    outline={PROTOTYPE_COIN_550.outline}
-                    thickness={PROTOTYPE_COIN_550.thickness}
-                    material={PROTOTYPE_COIN_550.material}
-                    camera={PROTOTYPE_COIN_550.camera}
-                    scale={PROTOTYPE_COIN_550.scale}
-                    fallbackImage={product.image}
-                    alt={product.name}
-                  />
-                ) : (
-                  <CoinViewer3D
-                    key={product.id}
-                    frontImage={coin3dConfig.frontImage}
-                    backImage={coin3dConfig.backImage}
-                    frontCrop={coin3dConfig.frontCrop}
-                    backCrop={coin3dConfig.backCrop}
-                    fallbackImage={product.image}
-                    alt={product.name}
-                    defaultMetal={coin3dConfig.defaultMetal}
-                    diameterInches={coin3dConfig.diameterInches}
-                  />
-                )}
+                <RealisticCoinViewer
+                  key={product.id}
+                  frontImage={modelConfig.frontImage}
+                  backImage={modelConfig.backImage}
+                  outline={modelConfig.outline}
+                  thickness={modelConfig.thickness}
+                  material={modelConfig.material}
+                  camera={modelConfig.camera}
+                  scale={modelConfig.scale}
+                  fallbackImage={product.image}
+                  alt={product.name}
+                />
               </Suspense>
             ) : (
               <div className="aspect-square bg-[#F8F8F7] overflow-hidden">
