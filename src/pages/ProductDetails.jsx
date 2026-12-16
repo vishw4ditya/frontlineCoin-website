@@ -1,4 +1,4 @@
-import { Suspense, lazy, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Box,
@@ -19,6 +19,32 @@ import Reveal from '../components/Reveal';
 const RealisticCoinViewer = lazy(() => import('../components/RealisticCoinViewer'));
 const AdditionalInfoCoin3D = lazy(() => import('../components/AdditionalInfoCoin3D'));
 
+function computeStudioCamera(modelConfig) {
+  if (!modelConfig) return undefined;
+  const pts = modelConfig.outline?.points ?? (Array.isArray(modelConfig.outline) ? modelConfig.outline : []);
+  let maxExtent = 1.0;
+  for (const [x, y] of pts) {
+    const ax = Math.abs(x);
+    const ay = Math.abs(y);
+    if (ax > maxExtent) maxExtent = ax;
+    if (ay > maxExtent) maxExtent = ay;
+  }
+  const fov = modelConfig.camera?.fov ?? 33;
+  const scale = modelConfig.scale ?? 1.55;
+  // Frame coin at ~67% of the 1:1 studio viewer so top/bottom controls and contact shadow stay clear
+  const distance = Number(
+    ((maxExtent * scale) / (0.67 * Math.tan((fov * Math.PI) / 360))).toFixed(2)
+  );
+  return {
+    ...(modelConfig.camera || {}),
+    fov,
+    distance,
+    minDistance: 3.6,
+    maxDistance: Math.max(11.0, Number((distance * 1.35).toFixed(2))),
+    initialDirection: [0.28, 0.09, 0.95],
+  };
+}
+
 export default function ProductDetails() {
   const { slug } = useParams();
   const product = PRODUCTS.find((p) => p.slug === slug) || PRODUCTS[0];
@@ -33,6 +59,7 @@ function ProductDetailsContent({ product }) {
   const gallery = product.gallery?.length ? product.gallery : [product.image];
   const variants = product.variants?.length ? product.variants : [product.finish];
   const modelConfig = COIN_3D_MODELS[product.id] || null;
+  const studioCamera = useMemo(() => computeStudioCamera(modelConfig), [modelConfig]);
   const has3DView = Boolean(modelConfig);
 
   const [selectedImage, setSelectedImage] = useState(gallery[0]);
@@ -136,7 +163,7 @@ function ProductDetailsContent({ product }) {
                   outline={modelConfig.outline}
                   thickness={modelConfig.thickness}
                   material={modelConfig.material}
-                  camera={modelConfig.camera}
+                  camera={studioCamera}
                   scale={modelConfig.scale}
                   fallbackImage={product.image}
                   alt={product.name}

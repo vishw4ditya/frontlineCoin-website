@@ -9,11 +9,11 @@ import {
 } from '../utils/extrudedCoinBuilder';
 
 const DEFAULT_CAMERA = {
-  fov: 34,
-  distance: 5.2,
-  minDistance: 3.0,
-  maxDistance: 8.4,
-  initialDirection: [0.3, 0.16, 0.94],
+  fov: 33,
+  distance: 7.9,
+  minDistance: 3.6,
+  maxDistance: 10.8,
+  initialDirection: [0.28, 0.09, 0.95],
 };
 
 function hasWebGL() {
