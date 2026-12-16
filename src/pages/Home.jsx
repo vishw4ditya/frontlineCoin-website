@@ -277,7 +277,7 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-7 gap-y-12">
             {featuredProducts.map((product, idx) => (
               <Reveal key={product.id} delay={idx * 0.04}>
-                <ProductCard product={product} />
+                <ProductCard product={product} index={idx} />
               </Reveal>
             ))}
           </div>

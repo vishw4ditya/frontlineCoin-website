@@ -36,6 +36,8 @@ export default function RealisticCoinViewer({
   camera = {},
   scale = 1.55,
   variant = 'studio',
+  autoRotate = false,
+  autoRotateSeconds = 15,
   fallbackImage,
   alt = 'Realistic 3D Challenge Coin Prototype',
   className = '',
@@ -94,9 +96,8 @@ export default function RealisticCoinViewer({
     [material, activePreset]
   );
 
-  const activeKey = `${frontImage || ''}|${backImage || ''}|${thickness}|${scale}|${activePreset}|${
-    outline?.points?.length ?? (Array.isArray(outline) ? outline.length : 0)
-  }`;
+  const activeKey = `${frontImage || ''}|${backImage || ''}|${thickness}|${scale}|${activePreset}|${outline?.points?.length ?? (Array.isArray(outline) ? outline.length : 0)
+    }`;
   const modelReady = readyKey === activeKey;
   const loadFailed = failedKey === activeKey;
 
@@ -161,14 +162,38 @@ export default function RealisticCoinViewer({
     controls.update();
     controlsRef.current = controls;
 
+    let isUserDragging = false;
+    let resumeDelay = 0;
+    let spinBlend = 0;
+    let isInViewport = true;
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     const onStart = () => {
       transitionRef.current = null;
-      setActiveSide('custom');
+      isUserDragging = true;
+      spinBlend = 0;
+      if (variant === 'studio') setActiveSide('custom');
       markDirty(18);
+    };
+    const onEnd = () => {
+      isUserDragging = false;
+      resumeDelay = 0.65;
     };
     const onChange = () => markDirty(10);
     controls.addEventListener('start', onStart);
+    controls.addEventListener('end', onEnd);
     controls.addEventListener('change', onChange);
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        isInViewport = entries.some((e) => e.isIntersecting);
+        if (isInViewport) markDirty(2);
+      },
+      { threshold: 0.05 }
+    );
+    visibilityObserver.observe(container);
 
     // Controlled studio three-point lighting + subtle contact shadow
     scene.add(new THREE.AmbientLight('#FFFFFF', 0.24));
@@ -280,11 +305,29 @@ export default function RealisticCoinViewer({
         }
       }
 
+      if (
+        autoRotate &&
+        !reducedMotion &&
+        isInViewport &&
+        assembly &&
+        !isUserDragging &&
+        !transitionRef.current
+      ) {
+        if (resumeDelay > 0) {
+          resumeDelay = Math.max(0, resumeDelay - dt);
+        } else {
+          spinBlend = Math.min(1, spinBlend + dt * 2.4);
+          const omega = (Math.PI * 2) / Math.max(4, autoRotateSeconds);
+          assembly.root.rotation.y += omega * spinBlend * dt;
+          markDirty(2);
+        }
+      }
+
       if (controls.update()) {
         dirtyFramesRef.current = Math.max(dirtyFramesRef.current, 2);
       }
 
-      if (dirtyFramesRef.current > 0) {
+      if (dirtyFramesRef.current > 0 && isInViewport) {
         dirtyFramesRef.current -= 1;
         renderer.render(scene, threeCam);
       }
@@ -296,7 +339,9 @@ export default function RealisticCoinViewer({
       cancelled = true;
       cancelAnimationFrame(rafId);
       ro.disconnect();
+      visibilityObserver.disconnect();
       controls.removeEventListener('start', onStart);
+      controls.removeEventListener('end', onEnd);
       controls.removeEventListener('change', onChange);
       controls.dispose();
       controlsRef.current = null;
@@ -320,6 +365,8 @@ export default function RealisticCoinViewer({
     activePreset,
     activeKey,
     variant,
+    autoRotate,
+    autoRotateSeconds,
     camCfg,
     cameraDirs,
     webglSupported,
@@ -377,11 +424,10 @@ export default function RealisticCoinViewer({
 
   return (
     <div
-      className={`relative w-full aspect-square ${
-        isTransparentStage
-          ? 'z-20 overflow-visible bg-transparent'
-          : 'overflow-hidden bg-[radial-gradient(circle_at_50%_38%,#FFFFFF_0%,#F4F3EF_64%,#E6E2D8_100%)] border border-[#252A31]/10'
-      } ${className}`}
+      className={`relative w-full aspect-square ${isTransparentStage
+        ? 'z-20 overflow-visible bg-transparent'
+        : 'overflow-hidden bg-[radial-gradient(circle_at_50%_38%,#FFFFFF_0%,#F4F3EF_64%,#E6E2D8_100%)] border border-[#252A31]/10'
+        } ${className}`}
     >
       {showFallback && fallbackImage && (
         <div
@@ -408,19 +454,17 @@ export default function RealisticCoinViewer({
           ref={mountRef}
           role="img"
           aria-label={`${alt} interactive 3D view`}
-          className={`w-full h-full touch-none select-none cursor-grab active:cursor-grabbing transition-all duration-300 ease-out ${
-            modelReady ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
-          }`}
+          className={`w-full h-full touch-none select-none cursor-grab active:cursor-grabbing transition-all duration-300 ease-out ${modelReady ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+            }`}
         />
       )}
 
       {webglSupported && !loadFailed && modelReady && showControls && allowSwitch && (
         <div
-          className={`absolute top-3.5 right-3.5 z-10 inline-flex flex-wrap items-center justify-end gap-1 p-1 rounded-[4px] backdrop-blur-sm shadow-sm max-w-[68%] ${
-            isHero
-              ? 'bg-[#101C2B]/85 border border-[#C49A4A]/25'
-              : 'bg-white/90 border border-[#252A31]/12'
-          }`}
+          className={`absolute top-3.5 right-3.5 z-10 inline-flex flex-wrap items-center justify-end gap-1 p-1 rounded-[4px] backdrop-blur-sm shadow-sm max-w-[68%] ${isHero
+            ? 'bg-[#101C2B]/85 border border-[#C49A4A]/25'
+            : 'bg-white/90 border border-[#252A31]/12'
+            }`}
           role="group"
           aria-label="Metallic finish"
         >
@@ -433,15 +477,14 @@ export default function RealisticCoinViewer({
                 onClick={() => setSelectedPreset(preset.id)}
                 aria-pressed={active}
                 title={preset.label}
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded-[3px] text-[10px] font-semibold transition-colors cursor-pointer ${
-                  active
-                    ? isHero
-                      ? 'bg-[#C49A4A] text-[#101C2B]'
-                      : 'bg-[#101C2B] text-white'
-                    : isHero
-                      ? 'text-white/85 hover:bg-white/10'
-                      : 'text-[#252A31] hover:bg-[#F3F2EE]'
-                }`}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded-[3px] text-[10px] font-semibold transition-colors cursor-pointer ${active
+                  ? isHero
+                    ? 'bg-[#C49A4A] text-[#101C2B]'
+                    : 'bg-[#101C2B] text-white'
+                  : isHero
+                    ? 'text-white/85 hover:bg-white/10'
+                    : 'text-[#252A31] hover:bg-[#F3F2EE]'
+                  }`}
               >
                 <span
                   className="w-2.5 h-2.5 rounded-full border border-black/25 shrink-0"
@@ -457,11 +500,10 @@ export default function RealisticCoinViewer({
       {webglSupported && !loadFailed && modelReady && showControls && (
         <div className="absolute inset-x-3.5 bottom-3.5 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
           <div
-            className={`pointer-events-auto inline-flex items-center gap-1 p-1 rounded-[4px] backdrop-blur-sm shadow-sm ${
-              isHero
-                ? 'bg-[#101C2B]/85 border border-[#C49A4A]/25'
-                : 'bg-white/92 border border-[#252A31]/12'
-            }`}
+            className={`pointer-events-auto inline-flex items-center gap-1 p-1 rounded-[4px] backdrop-blur-sm shadow-sm ${isHero
+              ? 'bg-[#101C2B]/85 border border-[#C49A4A]/25'
+              : 'bg-white/92 border border-[#252A31]/12'
+              }`}
             role="group"
             aria-label="Coin viewing angle"
           >
@@ -469,15 +511,14 @@ export default function RealisticCoinViewer({
               type="button"
               onClick={() => animateTo('front')}
               aria-pressed={activeSide === 'front'}
-              className={`px-2.5 py-1 rounded-[3px] text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                activeSide === 'front'
-                  ? isHero
-                    ? 'bg-[#C49A4A] text-[#101C2B]'
-                    : 'bg-[#101C2B] text-white'
-                  : isHero
-                    ? 'text-white/85 hover:bg-white/10'
-                    : 'text-[#101C2B] hover:bg-[#F3F2EE]'
-              }`}
+              className={`px-2.5 py-1 rounded-[3px] text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer ${activeSide === 'front'
+                ? isHero
+                  ? 'bg-[#C49A4A] text-[#101C2B]'
+                  : 'bg-[#101C2B] text-white'
+                : isHero
+                  ? 'text-white/85 hover:bg-white/10'
+                  : 'text-[#101C2B] hover:bg-[#F3F2EE]'
+                }`}
             >
               Front
             </button>
@@ -485,15 +526,14 @@ export default function RealisticCoinViewer({
               type="button"
               onClick={() => animateTo('back')}
               aria-pressed={activeSide === 'back'}
-              className={`px-2.5 py-1 rounded-[3px] text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                activeSide === 'back'
-                  ? isHero
-                    ? 'bg-[#C49A4A] text-[#101C2B]'
-                    : 'bg-[#101C2B] text-white'
-                  : isHero
-                    ? 'text-white/85 hover:bg-white/10'
-                    : 'text-[#101C2B] hover:bg-[#F3F2EE]'
-              }`}
+              className={`px-2.5 py-1 rounded-[3px] text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer ${activeSide === 'back'
+                ? isHero
+                  ? 'bg-[#C49A4A] text-[#101C2B]'
+                  : 'bg-[#101C2B] text-white'
+                : isHero
+                  ? 'text-white/85 hover:bg-white/10'
+                  : 'text-[#101C2B] hover:bg-[#F3F2EE]'
+                }`}
             >
               Back
             </button>
@@ -502,11 +542,10 @@ export default function RealisticCoinViewer({
               onClick={() => animateTo('default', camCfg.distance)}
               title="Reset camera angle"
               aria-label="Reset camera angle"
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                isHero
-                  ? 'text-white/75 hover:text-white hover:bg-white/10'
-                  : 'text-[#5A626E] hover:text-[#101C2B] hover:bg-[#F3F2EE]'
-              }`}
+              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[3px] text-[11px] font-semibold uppercase tracking-wider transition-colors cursor-pointer ${isHero
+                ? 'text-white/75 hover:text-white hover:bg-white/10'
+                : 'text-[#5A626E] hover:text-[#101C2B] hover:bg-[#F3F2EE]'
+                }`}
             >
               <RotateCcw className="w-3 h-3" />
               <span>Reset</span>
@@ -514,22 +553,20 @@ export default function RealisticCoinViewer({
           </div>
 
           <div
-            className={`pointer-events-auto inline-flex items-center gap-1 p-1 rounded-[4px] backdrop-blur-sm shadow-sm ${
-              isHero
-                ? 'bg-[#101C2B]/85 border border-[#C49A4A]/25'
-                : 'bg-white/92 border border-[#252A31]/12'
-            }`}
+            className={`pointer-events-auto inline-flex items-center gap-1 p-1 rounded-[4px] backdrop-blur-sm shadow-sm ${isHero
+              ? 'bg-[#101C2B]/85 border border-[#C49A4A]/25'
+              : 'bg-white/92 border border-[#252A31]/12'
+              }`}
           >
             <button
               type="button"
               onClick={() => handleZoom(0.84)}
               aria-label="Zoom in"
               title="Zoom in"
-              className={`p-1.5 rounded-[3px] transition-colors cursor-pointer ${
-                isHero
-                  ? 'text-white/85 hover:bg-white/10'
-                  : 'text-[#101C2B] hover:bg-[#F3F2EE]'
-              }`}
+              className={`p-1.5 rounded-[3px] transition-colors cursor-pointer ${isHero
+                ? 'text-white/85 hover:bg-white/10'
+                : 'text-[#101C2B] hover:bg-[#F3F2EE]'
+                }`}
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
@@ -538,11 +575,10 @@ export default function RealisticCoinViewer({
               onClick={() => handleZoom(1.18)}
               aria-label="Zoom out"
               title="Zoom out"
-              className={`p-1.5 rounded-[3px] transition-colors cursor-pointer ${
-                isHero
-                  ? 'text-white/85 hover:bg-white/10'
-                  : 'text-[#101C2B] hover:bg-[#F3F2EE]'
-              }`}
+              className={`p-1.5 rounded-[3px] transition-colors cursor-pointer ${isHero
+                ? 'text-white/85 hover:bg-white/10'
+                : 'text-[#101C2B] hover:bg-[#F3F2EE]'
+                }`}
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>

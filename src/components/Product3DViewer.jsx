@@ -54,6 +54,8 @@ export default function Product3DViewer({ product, modelConfig, className = '' }
         <RealisticCoinViewer
           key={product.id}
           variant="cinematic"
+          autoRotate
+          autoRotateSeconds={12}
           frontImage={modelConfig.frontImage}
           backImage={modelConfig.backImage}
           outline={modelConfig.outline}

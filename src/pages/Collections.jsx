@@ -62,9 +62,8 @@ export default function Collections() {
                 <Reveal key={col.id} delay={idx * 0.03}>
                   <Link
                     to={`/collections/${col.slug}`}
-                    className={`group relative block h-[300px] sm:h-[330px] overflow-hidden bg-[#101C2B] ${
-                      isSelected ? 'ring-4 ring-[#C49A4A]' : ''
-                    }`}
+                    className={`group relative block h-[300px] sm:h-[330px] overflow-hidden bg-[#101C2B] ${isSelected ? 'ring-4 ring-[#C49A4A]' : ''
+                      }`}
                   >
                     <img
                       src={col.image}
@@ -130,8 +129,10 @@ export default function Collections() {
 
           {matchingProducts.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-7 gap-y-12">
-              {matchingProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {matchingProducts.map((product, idx) => (
+                <Reveal key={product.id} delay={idx * 0.04}>
+                  <ProductCard product={product} index={idx} />
+                </Reveal>
               ))}
             </div>
           ) : (

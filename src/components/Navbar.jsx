@@ -24,15 +24,14 @@ export default function Navbar() {
     location.pathname.startsWith('/swag');
 
   const navLinkClass = (active) =>
-    `text-[13.5px] font-medium tracking-[0.01em] py-2 inline-flex items-center gap-1 whitespace-nowrap transition-colors ${
-      active ? 'text-[#D0AC69]' : 'text-white/90 hover:text-[#D0AC69]'
+    `text-[13.5px] font-medium tracking-[0.01em] py-2 inline-flex items-center gap-1 whitespace-nowrap transition-colors ${active ? 'text-[#D0AC69]' : 'text-white/90 hover:text-[#D0AC69]'
     }`;
 
   return (
     <header className="sticky top-0 z-50 bg-[#101C2B]/96 backdrop-blur-md text-white border-b border-white/10">
       <div className="site-container h-20 flex items-center justify-between gap-4">
         {/* Left: Frontline Logo */}
-        <Link to="/" className="shrink-0 focus:outline-none">
+        <Link to="/" data-brand-logo-header className="shrink-0 focus:outline-none">
           <BrandLogo light />
         </Link>
 

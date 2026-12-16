@@ -6,7 +6,7 @@ import { useProductViewer } from '../context/useProductViewer';
 import { COIN_3D_MODELS } from '../data/coinModels';
 import Coin3DPreview from './Coin3DPreview';
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, index = 0 }) {
   const { addItem } = useCart();
   const { activeProductId, openViewer } = useProductViewer();
   const location = useLocation();
@@ -45,9 +45,8 @@ export default function ProductCard({ product }) {
   return (
     <article
       ref={cardRef}
-      className={`group flex flex-col justify-between transition-all rounded-[6px] ${
-        isViewerOpen ? 'ring-2 ring-[#C49A4A]/70' : ''
-      }`}
+      className={`group flex flex-col justify-between transition-all rounded-[6px] ${isViewerOpen ? 'ring-2 ring-[#C49A4A]/70' : ''
+        }`}
     >
       <div>
         {/* 1:1 Studio-Lit 3D Coin Preview */}
@@ -55,7 +54,12 @@ export default function ProductCard({ product }) {
           to={`/product/${product.slug}`}
           className="relative block aspect-square bg-[#F8F8F7] overflow-hidden mb-4 rounded-[4px]"
         >
-          <Coin3DPreview product={product} modelConfig={modelConfig} />
+          <Coin3DPreview
+            product={product}
+            modelConfig={modelConfig}
+            index={index}
+            animate
+          />
 
           {!product.inStock && (
             <span className="absolute top-3 left-3 z-10 bg-[#101C2B]/90 text-white text-[11px] font-semibold uppercase tracking-wider px-3 py-1">
@@ -104,11 +108,10 @@ export default function ProductCard({ product }) {
               type="button"
               onClick={handleView3D}
               aria-expanded={isViewerOpen}
-              className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold uppercase tracking-wider rounded-[4px] border transition-colors cursor-pointer shrink-0 ${
-                isViewerOpen
-                  ? 'bg-[#C49A4A] border-[#C49A4A] text-[#101C2B]'
-                  : 'bg-white border-[#252A31]/20 hover:border-[#C49A4A] text-[#101C2B]'
-              }`}
+              className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold uppercase tracking-wider rounded-[4px] border transition-colors cursor-pointer shrink-0 ${isViewerOpen
+                ? 'bg-[#C49A4A] border-[#C49A4A] text-[#101C2B]'
+                : 'bg-white border-[#252A31]/20 hover:border-[#C49A4A] text-[#101C2B]'
+                }`}
             >
               <Box className={`w-3.5 h-3.5 ${isViewerOpen ? 'text-[#101C2B]' : 'text-[#C49A4A]'}`} />
               <span>{isViewerOpen ? 'Close 3D' : 'View 3D'}</span>
@@ -119,13 +122,12 @@ export default function ProductCard({ product }) {
             type="button"
             onClick={handleAdd}
             disabled={!product.inStock}
-            className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors rounded-[4px] ${
-              !product.inStock
-                ? 'bg-[#EEEEEE] text-[#5A626E] cursor-not-allowed'
-                : justAdded
-                  ? 'bg-[#101C2B] text-white'
-                  : 'bg-[#101C2B] hover:bg-[#C49A4A] hover:text-[#101C2B] text-white cursor-pointer'
-            }`}
+            className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors rounded-[4px] ${!product.inStock
+              ? 'bg-[#EEEEEE] text-[#5A626E] cursor-not-allowed'
+              : justAdded
+                ? 'bg-[#101C2B] text-white'
+                : 'bg-[#101C2B] hover:bg-[#C49A4A] hover:text-[#101C2B] text-white cursor-pointer'
+              }`}
           >
             {justAdded ? (
               <>

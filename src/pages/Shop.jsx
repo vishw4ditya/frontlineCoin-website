@@ -145,7 +145,7 @@ export default function Shop() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-7 gap-y-12">
               {paginated.map((product, idx) => (
                 <Reveal key={product.id} delay={idx * 0.03}>
-                  <ProductCard product={product} />
+                  <ProductCard product={product} index={idx} />
                 </Reveal>
               ))}
             </div>
@@ -195,11 +195,10 @@ export default function Shop() {
                   key={i}
                   type="button"
                   onClick={() => setPage(i + 1)}
-                  className={`w-10 h-10 text-sm font-semibold rounded-[4px] ${
-                    safePage === i + 1
-                      ? 'bg-[#101C2B] text-white'
-                      : 'border border-[#252A31]/15 text-[#252A31] hover:border-[#C49A4A]'
-                  }`}
+                  className={`w-10 h-10 text-sm font-semibold rounded-[4px] ${safePage === i + 1
+                    ? 'bg-[#101C2B] text-white'
+                    : 'border border-[#252A31]/15 text-[#252A31] hover:border-[#C49A4A]'
+                    }`}
                 >
                   {i + 1}
                 </button>

@@ -17,6 +17,7 @@ import ProductCard from '../components/ProductCard';
 import Reveal from '../components/Reveal';
 
 const RealisticCoinViewer = lazy(() => import('../components/RealisticCoinViewer'));
+const AdditionalInfoCoin3D = lazy(() => import('../components/AdditionalInfoCoin3D'));
 
 export default function ProductDetails() {
   const { slug } = useParams();
@@ -93,11 +94,10 @@ function ProductDetailsContent({ product }) {
                   type="button"
                   onClick={() => setViewMode('3d')}
                   aria-pressed={viewMode === '3d'}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                    viewMode === '3d'
-                      ? 'bg-[#101C2B] text-white'
-                      : 'text-[#5A626E] hover:text-[#101C2B]'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${viewMode === '3d'
+                    ? 'bg-[#101C2B] text-white'
+                    : 'text-[#5A626E] hover:text-[#101C2B]'
+                    }`}
                 >
                   <Box className="w-3.5 h-3.5 text-[#C49A4A]" />
                   <span>3D View</span>
@@ -106,11 +106,10 @@ function ProductDetailsContent({ product }) {
                   type="button"
                   onClick={() => setViewMode('photo')}
                   aria-pressed={viewMode === 'photo'}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                    viewMode === 'photo'
-                      ? 'bg-[#101C2B] text-white'
-                      : 'text-[#5A626E] hover:text-[#101C2B]'
-                  }`}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${viewMode === 'photo'
+                    ? 'bg-[#101C2B] text-white'
+                    : 'text-[#5A626E] hover:text-[#101C2B]'
+                    }`}
                 >
                   <ImageIcon className="w-3.5 h-3.5 text-[#C49A4A]" />
                   <span>Photos</span>
@@ -163,11 +162,10 @@ function ProductDetailsContent({ product }) {
                       setSelectedImage(imgUrl);
                       if (has3DView) setViewMode('photo');
                     }}
-                    className={`aspect-square overflow-hidden bg-[#F8F8F7] border-2 transition-colors cursor-pointer ${
-                      viewMode === 'photo' && selectedImage === imgUrl
-                        ? 'border-[#C49A4A]'
-                        : 'border-transparent hover:border-[#252A31]/30'
-                    }`}
+                    className={`aspect-square overflow-hidden bg-[#F8F8F7] border-2 transition-colors cursor-pointer ${viewMode === 'photo' && selectedImage === imgUrl
+                      ? 'border-[#C49A4A]'
+                      : 'border-transparent hover:border-[#252A31]/30'
+                      }`}
                   >
                     <img
                       src={imgUrl}
@@ -204,11 +202,10 @@ function ProductDetailsContent({ product }) {
                 )}
 
                 <span
-                  className={`text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-[4px] ${
-                    product.inStock
-                      ? 'bg-emerald-50 text-emerald-800'
-                      : 'bg-red-50 text-red-700'
-                  }`}
+                  className={`text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-[4px] ${product.inStock
+                    ? 'bg-emerald-50 text-emerald-800'
+                    : 'bg-red-50 text-red-700'
+                    }`}
                 >
                   {product.inStock ? 'In Stock' : 'Sold Out'}
                 </span>
@@ -230,11 +227,10 @@ function ProductDetailsContent({ product }) {
                     key={v}
                     type="button"
                     onClick={() => setSelectedVariant(v)}
-                    className={`px-4 py-2.5 text-xs font-semibold border rounded-[4px] cursor-pointer transition-colors ${
-                      selectedVariant === v
-                        ? 'border-[#101C2B] bg-[#101C2B] text-white'
-                        : 'border-[#252A31]/20 text-[#252A31] hover:border-[#C49A4A]'
-                    }`}
+                    className={`px-4 py-2.5 text-xs font-semibold border rounded-[4px] cursor-pointer transition-colors ${selectedVariant === v
+                      ? 'border-[#101C2B] bg-[#101C2B] text-white'
+                      : 'border-[#252A31]/20 text-[#252A31] hover:border-[#C49A4A]'
+                      }`}
                   >
                     {v}
                   </button>
@@ -282,13 +278,12 @@ function ProductDetailsContent({ product }) {
                 type="button"
                 onClick={handleAdd}
                 disabled={!product.inStock}
-                className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2.5 px-8 h-12 rounded-[4px] text-sm font-bold uppercase tracking-wider transition-colors ${
-                  !product.inStock
-                    ? 'bg-[#EEEEEE] text-[#5A626E] cursor-not-allowed'
-                    : added
-                      ? 'bg-[#101C2B] text-white'
-                      : 'bg-[#C49A4A] hover:bg-[#D0AC69] text-[#101C2B] cursor-pointer'
-                }`}
+                className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2.5 px-8 h-12 rounded-[4px] text-sm font-bold uppercase tracking-wider transition-colors ${!product.inStock
+                  ? 'bg-[#EEEEEE] text-[#5A626E] cursor-not-allowed'
+                  : added
+                    ? 'bg-[#101C2B] text-white'
+                    : 'bg-[#C49A4A] hover:bg-[#D0AC69] text-[#101C2B] cursor-pointer'
+                  }`}
               >
                 {added ? (
                   <>
@@ -346,10 +341,10 @@ function ProductDetailsContent({ product }) {
         </div>
       </section>
 
-      {/* Editorial Specifications & Large Showcase Photo */}
-      <section className="py-16 sm:py-24 bg-[#F8F8F7] border-b border-[#252A31]/10">
-        <div className="site-container grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-6 space-y-4">
+      {/* Editorial Specifications & Animated 3D Showcase */}
+      <section className="relative py-16 sm:py-24 bg-[#F8F8F7] border-b border-[#252A31]/10 overflow-x-clip">
+        <div className="site-container relative grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div data-additional-info-copy className="relative z-10 lg:col-span-6 space-y-4">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#C49A4A]">
               Additional Information
             </p>
@@ -374,12 +369,19 @@ function ProductDetailsContent({ product }) {
               </Link>
             </div>
           </div>
-          <div className="lg:col-span-6 aspect-[4/3] overflow-hidden bg-[#101C2B]">
-            <img
-              src={gallery[1] || gallery[0]}
-              alt={`${product.name} alternate view`}
-              className="w-full h-full object-cover"
-            />
+          <div className="relative z-0 lg:col-span-6">
+            <Suspense
+              fallback={
+                <div className="aspect-[4/3] rounded-[4px] bg-[radial-gradient(circle_at_50%_48%,#1B2D44_0%,#101C2B_72%,#0A131E_100%)]" />
+              }
+            >
+              <AdditionalInfoCoin3D
+                key={product.id}
+                modelId={modelConfig ? product.id : '2254'}
+                fallbackImage={gallery[1] || gallery[0]}
+                alt={`${product.name} 3D view`}
+              />
+            </Suspense>
           </div>
         </div>
       </section>
@@ -396,9 +398,9 @@ function ProductDetailsContent({ product }) {
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
-            {related.map((p) => (
-              <Reveal key={p.id}>
-                <ProductCard product={p} />
+            {related.map((p, idx) => (
+              <Reveal key={p.id} delay={idx * 0.04}>
+                <ProductCard product={p} index={idx} />
               </Reveal>
             ))}
           </div>

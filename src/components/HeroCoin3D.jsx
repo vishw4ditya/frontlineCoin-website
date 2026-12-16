@@ -16,6 +16,8 @@ export default function HeroCoin3D() {
       <div className="relative z-20 w-[330px] sm:w-[420px] lg:w-[460px]">
         <RealisticCoinViewer
           variant="hero"
+          autoRotate
+          autoRotateSeconds={15}
           frontImage={HERO_ARMED_FORCES_COIN.frontImage}
           backImage={HERO_ARMED_FORCES_COIN.backImage}
           outline={HERO_ARMED_FORCES_COIN.outline}
