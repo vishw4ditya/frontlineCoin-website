@@ -15,6 +15,7 @@ export function CartProvider({ children }) {
     }
   });
   const [toastMessage, setToastMessage] = useState('');
+  const [cartPulse, setCartPulse] = useState(0);
 
   useEffect(() => {
     try {
@@ -59,6 +60,7 @@ export function CartProvider({ children }) {
         },
       ];
     });
+    setCartPulse((n) => n + 1);
     showToast(`Added "${product.name}" to cart`);
     return true;
   };
@@ -97,6 +99,7 @@ export function CartProvider({ children }) {
         removeItem,
         clearCart,
         toastMessage,
+        cartPulse,
       }}
     >
       {children}

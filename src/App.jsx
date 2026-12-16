@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { useCart } from './context/useCart';
+import { CartCoinFlightController } from './components/CartCoinFlightController';
 import { ProductViewerController } from './components/ProductViewerController';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -68,7 +69,8 @@ export default function App() {
     <AuthProvider>
       <CartProvider>
         <BrowserRouter>
-          <ProductViewerController>
+          <CartCoinFlightController>
+            <ProductViewerController>
             <ScrollToTop />
             <div className="min-h-screen flex flex-col bg-white">
               <Navbar />
@@ -103,7 +105,8 @@ export default function App() {
               <Footer />
               <ToastBanner />
             </div>
-          </ProductViewerController>
+            </ProductViewerController>
+          </CartCoinFlightController>
         </BrowserRouter>
       </CartProvider>
     </AuthProvider>

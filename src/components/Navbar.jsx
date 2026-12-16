@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown, Menu, Search, ShoppingCart, User, X } from 'lucide-react';
 import BrandLogo from './BrandLogo';
 import SearchBar from './SearchBar';
@@ -8,7 +9,7 @@ import { useCart } from '../context/useCart';
 import { useAuth } from '../context/useAuth';
 
 export default function Navbar() {
-  const { totalCount } = useCart();
+  const { totalCount, cartPulse } = useCart();
   const { user, isAuthenticated } = useAuth();
   const [openMenu, setOpenMenu] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -267,13 +268,45 @@ export default function Navbar() {
 
           <Link
             to="/cart"
+            data-cart-target-header
             aria-label={`Shopping cart with ${totalCount} items`}
             className="relative p-2 text-white/85 hover:text-[#D0AC69] transition-colors"
           >
-            <ShoppingCart className="w-[18px] h-[18px]" />
-            <span className="absolute top-0.5 right-0 min-w-[17px] h-[17px] px-1 rounded-full bg-[#C49A4A] text-[#101C2B] text-[10px] font-extrabold flex items-center justify-center leading-none">
+            <AnimatePresence>
+              {cartPulse > 0 && (
+                <motion.span
+                  key={`cart-ring-${cartPulse}`}
+                  initial={{ opacity: 0.78, scale: 0.72 }}
+                  animate={{ opacity: 0, scale: 1.55 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.48, ease: 'easeOut' }}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-full ring-2 ring-[#D0AC69] bg-[#D0AC69]/20"
+                />
+              )}
+            </AnimatePresence>
+            <motion.span
+              key={`cart-icon-${cartPulse}`}
+              initial={false}
+              animate={
+                cartPulse > 0
+                  ? { scale: [1, 1.24, 0.94, 1.04, 1] }
+                  : { scale: 1 }
+              }
+              transition={{ duration: 0.44, ease: 'easeOut' }}
+              className="relative inline-flex"
+            >
+              <ShoppingCart className="w-[18px] h-[18px]" />
+            </motion.span>
+            <motion.span
+              key={`cart-badge-${cartPulse}`}
+              initial={false}
+              animate={cartPulse > 0 ? { scale: [1, 1.28, 1] } : { scale: 1 }}
+              transition={{ duration: 0.34, ease: 'easeOut' }}
+              className="absolute top-0.5 right-0 min-w-[17px] h-[17px] px-1 rounded-full bg-[#C49A4A] text-[#101C2B] text-[10px] font-extrabold flex items-center justify-center leading-none"
+            >
               {totalCount}
-            </span>
+            </motion.span>
           </Link>
 
           <Link

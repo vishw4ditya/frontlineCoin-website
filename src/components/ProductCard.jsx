@@ -2,16 +2,19 @@ import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Box, Check, ShoppingCart, Star } from 'lucide-react';
 import { useCart } from '../context/useCart';
+import { useCartFlight } from '../context/useCartFlight';
 import { useProductViewer } from '../context/useProductViewer';
 import { COIN_3D_MODELS } from '../data/coinModels';
 import Coin3DPreview from './Coin3DPreview';
 
 export default function ProductCard({ product, index = 0 }) {
   const { addItem } = useCart();
+  const cartFlight = useCartFlight();
   const { activeProductId, openViewer } = useProductViewer();
   const location = useLocation();
   const navigate = useNavigate();
   const cardRef = useRef(null);
+  const previewRef = useRef(null);
   const [justAdded, setJustAdded] = useState(false);
 
   const modelConfig = COIN_3D_MODELS[product.id] || null;
@@ -21,8 +24,17 @@ export default function ProductCard({ product, index = 0 }) {
     e.preventDefault();
     e.stopPropagation();
     if (!product.inStock) return;
-    const ok = addItem(product, 1);
-    if (!ok) {
+
+    const result = cartFlight
+      ? cartFlight.launchCoinToCart({
+          product,
+          modelConfig,
+          originElement: previewRef.current || cardRef.current,
+          quantity: 1,
+        })
+      : { ok: addItem(product, 1) };
+
+    if (!result.ok) {
       navigate('/account', {
         state: {
           from: `${location.pathname}${location.search}`,
@@ -51,6 +63,7 @@ export default function ProductCard({ product, index = 0 }) {
       <div>
         {/* 1:1 Studio-Lit 3D Coin Preview */}
         <Link
+          ref={previewRef}
           to={`/product/${product.slug}`}
           className="relative block aspect-square bg-[#F8F8F7] overflow-hidden mb-4 rounded-[4px]"
         >
@@ -121,6 +134,7 @@ export default function ProductCard({ product, index = 0 }) {
           <button
             type="button"
             onClick={handleAdd}
+            onMouseEnter={() => cartFlight?.preloadFlightStage?.()}
             disabled={!product.inStock}
             className={`flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors rounded-[4px] ${!product.inStock
               ? 'bg-[#EEEEEE] text-[#5A626E] cursor-not-allowed'
