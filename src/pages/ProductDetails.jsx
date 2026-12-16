@@ -1,27 +1,42 @@
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
+  Box,
   Check,
   ExternalLink,
+  Image as ImageIcon,
   ShieldCheck,
   ShoppingCart,
   Star,
   Truck,
 } from 'lucide-react';
 import { PRODUCTS } from '../data/products';
+import { COIN_3D_CATALOG } from '../data/coin3dCatalog';
+import { PROTOTYPE_COIN_550 } from '../data/prototypeCoin550';
 import { useCart } from '../context/useCart';
 import ProductCard from '../components/ProductCard';
 import Reveal from '../components/Reveal';
 
+const CoinViewer3D = lazy(() => import('../components/CoinViewer3D'));
+const RealisticCoinViewer = lazy(() => import('../components/RealisticCoinViewer'));
+
 export default function ProductDetails() {
   const { slug } = useParams();
+  const product = PRODUCTS.find((p) => p.slug === slug) || PRODUCTS[0];
+  return <ProductDetailsContent key={product.id} product={product} />;
+}
+
+function ProductDetailsContent({ product }) {
   const { addItem } = useCart();
 
-  const product = PRODUCTS.find((p) => p.slug === slug) || PRODUCTS[0];
   const gallery = product.gallery?.length ? product.gallery : [product.image];
   const variants = product.variants?.length ? product.variants : [product.finish];
+  const isCustomExtrudedPrototype = product.id === PROTOTYPE_COIN_550.productId;
+  const coin3dConfig = COIN_3D_CATALOG[product.id] || null;
+  const has3DView = isCustomExtrudedPrototype || Boolean(coin3dConfig);
 
   const [selectedImage, setSelectedImage] = useState(gallery[0]);
+  const [viewMode, setViewMode] = useState(has3DView ? '3d' : 'photo');
   const [selectedVariant, setSelectedVariant] = useState(variants[0]);
   const [customNote, setCustomNote] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -62,15 +77,87 @@ export default function ProductDetails() {
       {/* Main Split Section */}
       <section className="py-12 sm:py-20 border-b border-[#252A31]/10">
         <div className="site-container grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-          {/* Left: Large 1:1 Image Gallery */}
+          {/* Left: Interactive 3D Coin Prototype / Viewer + 1:1 Image Gallery */}
           <div className="lg:col-span-6 space-y-4">
-            <div className="aspect-square bg-[#F8F8F7] overflow-hidden">
-              <img
-                src={selectedImage}
-                alt={product.name}
-                className="w-full h-full object-cover object-center"
-              />
-            </div>
+            {has3DView && (
+              <div className="inline-flex items-center gap-1 p-1 rounded-[4px] bg-[#F8F8F7] border border-[#252A31]/12">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('3d')}
+                  aria-pressed={viewMode === '3d'}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                    viewMode === '3d'
+                      ? 'bg-[#101C2B] text-white'
+                      : 'text-[#5A626E] hover:text-[#101C2B]'
+                  }`}
+                >
+                  <Box className="w-3.5 h-3.5 text-[#C49A4A]" />
+                  <span>3D View</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('photo')}
+                  aria-pressed={viewMode === 'photo'}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[3px] text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+                    viewMode === 'photo'
+                      ? 'bg-[#101C2B] text-white'
+                      : 'text-[#5A626E] hover:text-[#101C2B]'
+                  }`}
+                >
+                  <ImageIcon className="w-3.5 h-3.5 text-[#C49A4A]" />
+                  <span>Photos</span>
+                </button>
+              </div>
+            )}
+
+            {has3DView && viewMode === '3d' ? (
+              <Suspense
+                fallback={
+                  <div className="aspect-square bg-[#F8F8F7] overflow-hidden">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="w-full h-full object-cover object-center"
+                    />
+                  </div>
+                }
+              >
+                {isCustomExtrudedPrototype ? (
+                  <RealisticCoinViewer
+                    key={product.id}
+                    frontImage={PROTOTYPE_COIN_550.frontImage}
+                    backImage={PROTOTYPE_COIN_550.backImage}
+                    outline={PROTOTYPE_COIN_550.outline}
+                    thickness={PROTOTYPE_COIN_550.thickness}
+                    material={PROTOTYPE_COIN_550.material}
+                    camera={PROTOTYPE_COIN_550.camera}
+                    scale={PROTOTYPE_COIN_550.scale}
+                    fallbackImage={product.image}
+                    alt={product.name}
+                  />
+                ) : (
+                  <CoinViewer3D
+                    key={product.id}
+                    frontImage={coin3dConfig.frontImage}
+                    backImage={coin3dConfig.backImage}
+                    frontCrop={coin3dConfig.frontCrop}
+                    backCrop={coin3dConfig.backCrop}
+                    fallbackImage={product.image}
+                    alt={product.name}
+                    defaultMetal={coin3dConfig.defaultMetal}
+                    diameterInches={coin3dConfig.diameterInches}
+                  />
+                )}
+              </Suspense>
+            ) : (
+              <div className="aspect-square bg-[#F8F8F7] overflow-hidden">
+                <img
+                  src={selectedImage}
+                  alt={product.name}
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+            )}
 
             {gallery.length > 1 && (
               <div className="grid grid-cols-4 gap-3">
@@ -78,9 +165,12 @@ export default function ProductDetails() {
                   <button
                     key={imgUrl + idx}
                     type="button"
-                    onClick={() => setSelectedImage(imgUrl)}
+                    onClick={() => {
+                      setSelectedImage(imgUrl);
+                      if (has3DView) setViewMode('photo');
+                    }}
                     className={`aspect-square overflow-hidden bg-[#F8F8F7] border-2 transition-colors cursor-pointer ${
-                      selectedImage === imgUrl
+                      viewMode === 'photo' && selectedImage === imgUrl
                         ? 'border-[#C49A4A]'
                         : 'border-transparent hover:border-[#252A31]/30'
                     }`}

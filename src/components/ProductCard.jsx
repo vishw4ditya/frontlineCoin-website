@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Check, ShoppingCart, Star } from 'lucide-react';
+import { Box, Check, ShoppingCart, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useCart } from '../context/useCart';
+import { COIN_3D_CATALOG } from '../data/coin3dCatalog';
 
 export default function ProductCard({ product }) {
   const { addItem } = useCart();
@@ -33,6 +34,12 @@ export default function ProductCard({ product }) {
           {!product.inStock && (
             <span className="absolute top-3 left-3 bg-[#101C2B]/90 text-white text-[11px] font-semibold uppercase tracking-wider px-3 py-1">
               Sold Out
+            </span>
+          )}
+          {COIN_3D_CATALOG[product.id] && (
+            <span className="absolute top-3 right-3 inline-flex items-center gap-1 bg-[#101C2B]/85 backdrop-blur-sm text-white text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-[3px]">
+              <Box className="w-3 h-3 text-[#D0AC69]" />
+              <span>3D</span>
             </span>
           )}
         </Link>

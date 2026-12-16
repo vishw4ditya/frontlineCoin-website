@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -11,6 +12,8 @@ import {
 } from 'lucide-react';
 import Reveal from '../components/Reveal';
 import ProductCard from '../components/ProductCard';
+
+const HeroCoin3D = lazy(() => import('../components/HeroCoin3D'));
 import FinalCtaBanner from '../components/FinalCtaBanner';
 import { FEATURED_COLLECTIONS } from '../data/collections';
 import { PRODUCTS } from '../data/products';
@@ -88,50 +91,26 @@ export default function Home() {
             </div>
           </motion.div>
 
-          {/* Right: Large Signature Challenge Coin Trio */}
+          {/* Right: Realistic Interactive 3D Centerpiece Coin */}
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.65, delay: 0.1 }}
-            className="w-full lg:w-[48%] flex items-center justify-center lg:justify-end"
+            className="w-full lg:w-[48%] flex items-center justify-center"
           >
-            <div className="relative flex items-center justify-center">
-              <Link
-                to="/product/all-gave-some-challenge-coin"
-                aria-label="Honor Service Sacrifice Coin"
-                className="relative z-10 -mr-10 sm:-mr-14 translate-y-4 w-[155px] h-[155px] sm:w-[215px] sm:h-[215px] xl:w-[245px] xl:h-[245px] rounded-full overflow-hidden shadow-[0_25px_50px_rgba(0,0,0,0.75)] ring-1 ring-white/15 hover:scale-105 transition-transform duration-500"
-              >
-                <img
-                  src="/images/coin-honor-service.jpg"
-                  alt="Honor Service Sacrifice Challenge Coin"
-                  className="w-full h-full object-cover scale-[1.09]"
-                />
-              </Link>
-
-              <Link
-                to="/product/us-armed-forces-coin"
-                aria-label="U.S. Armed Forces Eagle & Shield Coin"
-                className="relative z-20 w-[215px] h-[215px] sm:w-[295px] sm:h-[295px] xl:w-[340px] xl:h-[340px] rounded-full overflow-hidden shadow-[0_30px_60px_rgba(0,0,0,0.85)] ring-1 ring-[#D0AC69]/35 hover:scale-[1.03] transition-transform duration-500"
-              >
-                <img
-                  src="/images/coin-armed-forces.jpg"
-                  alt="United States Armed Forces Challenge Coin"
-                  className="w-full h-full object-cover scale-[1.09]"
-                />
-              </Link>
-
-              <Link
-                to="/product/thin-blue-line-challenge-coin"
-                aria-label="Thin Blue Line Flag Relief Coin"
-                className="relative z-10 -ml-10 sm:-ml-14 translate-y-5 w-[145px] h-[145px] sm:w-[200px] sm:h-[200px] xl:w-[225px] xl:h-[225px] rounded-full overflow-hidden shadow-[0_25px_50px_rgba(0,0,0,0.75)] ring-1 ring-white/15 hover:scale-105 transition-transform duration-500"
-              >
-                <img
-                  src="/images/coin-thin-blue-line.jpg"
-                  alt="Thin Blue Line Challenge Coin"
-                  className="w-full h-full object-cover scale-[1.09]"
-                />
-              </Link>
-            </div>
+            <Suspense
+              fallback={
+                <div className="w-[320px] h-[320px] sm:w-[410px] sm:h-[410px] lg:w-[450px] lg:h-[450px] flex items-center justify-center p-5">
+                  <img
+                    src="/images/coin-armed-forces.jpg"
+                    alt="United States Armed Forces Challenge Coin"
+                    className="w-full h-full rounded-full object-cover scale-[1.09] shadow-[0_30px_70px_rgba(0,0,0,0.85)] ring-2 ring-[#D0AC69]/40"
+                  />
+                </div>
+              }
+            >
+              <HeroCoin3D />
+            </Suspense>
           </motion.div>
         </div>
 
@@ -326,9 +305,8 @@ export default function Home() {
                   className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center"
                 >
                   <div
-                    className={`lg:col-span-7 ${
-                      imageRight ? 'lg:order-2' : 'lg:order-1'
-                    }`}
+                    className={`lg:col-span-7 ${imageRight ? 'lg:order-2' : 'lg:order-1'
+                      }`}
                   >
                     <div className="aspect-[16/10] overflow-hidden bg-[#101C2B]">
                       <img
@@ -341,9 +319,8 @@ export default function Home() {
                   </div>
 
                   <div
-                    className={`lg:col-span-5 space-y-4 ${
-                      imageRight ? 'lg:order-1' : 'lg:order-2'
-                    }`}
+                    className={`lg:col-span-5 space-y-4 ${imageRight ? 'lg:order-1' : 'lg:order-2'
+                      }`}
                   >
                     <span className="inline-block text-xs font-bold uppercase tracking-[0.22em] text-[#C49A4A]">
                       Step {item.step} &mdash; {item.title}
