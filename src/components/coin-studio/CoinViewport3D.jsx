@@ -114,12 +114,16 @@ const CoinViewport3D = forwardRef(function CoinViewport3D(
 
     const w = el.clientWidth || 400;
     const h = el.clientHeight || 460;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    renderer.domElement.style.display = 'block';
+    el.innerHTML = '';
     el.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
@@ -148,7 +152,7 @@ const CoinViewport3D = forwardRef(function CoinViewport3D(
     scene.add(ambient);
 
     const key = new THREE.DirectionalLight('#fff6e5', 2.4);
-    key.position.set(4, 6, 5);
+    key.position.set(1.8, 6.2, 5.2);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
     scene.add(key);
@@ -191,7 +195,8 @@ const CoinViewport3D = forwardRef(function CoinViewport3D(
       controls.minDistance = dist;
       controls.maxDistance = dist * 2.5;
       camera.far = controls.maxDistance + sphere.radius + 10;
-      camera.updateProjectionMatrix();
+      const yCenterOffset = Math.round(Math.min(6, ch * 0.008));
+      camera.setViewOffset(cw, ch, 0, yCenterOffset, cw, ch);
       controls.target.copy(sphere.center);
       camera.position.copy(controls.target).add(offset.setLength(dist * ratio));
       controls.update();
@@ -394,8 +399,8 @@ const CoinViewport3D = forwardRef(function CoinViewport3D(
       aria-label="Interactive 3D Coin Viewport"
       className={`w-full h-full touch-none select-none cursor-grab active:cursor-grabbing ${
         nightMode
-          ? 'bg-[radial-gradient(circle_at_50%_42%,#19283A_0%,#090E16_82%)]'
-          : 'bg-[radial-gradient(circle_at_50%_38%,#FFFFFF_0%,#F3F2EE_62%,#E5E2D9_100%)]'
+          ? 'bg-[radial-gradient(circle_at_50%_48%,#19283A_0%,#090E16_82%)]'
+          : 'bg-[radial-gradient(circle_at_50%_48%,#FFFFFF_0%,#F3F2EE_62%,#E5E2D9_100%)]'
       }`}
     />
   );
